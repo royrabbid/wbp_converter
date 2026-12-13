@@ -1,0 +1,68 @@
+# WebP Converter
+
+A small command-line tool that converts WebP images to **JPG** (default) or **PNG**.
+
+## Requirements
+
+- Python 3.10 or newer
+- [Pillow](https://pypi.org/project/pillow/)
+
+```bash
+pip install Pillow
+```
+
+## Usage
+
+```bash
+python3 webp_jpg.py <file> [-f {jpg,png}] [-p <folder>]
+```
+
+| Argument | Description |
+|---|---|
+| `file` | Path to the `.webp` image to convert (required) |
+| `-f`, `--format` | Output format: `jpg` (default) or `png` |
+| `-p`, `--path` | Folder to save the converted file in. Default: the same folder as the input. The folder is created if it doesn't exist. |
+
+The converted file keeps the original name and adds the suffix `_wbpconverte`:
+
+```
+photo.webp  ->  photo_wbpconverte.jpg
+```
+
+## Examples
+
+Convert to JPG, saved next to the original:
+```bash
+python3 webp_jpg.py photo.webp
+# Saved: photo_wbpconverte.jpg
+```
+
+Convert to PNG:
+```bash
+python3 webp_jpg.py photo.webp -f png
+# Saved: photo_wbpconverte.png
+```
+
+Save the result in another folder:
+```bash
+python3 webp_jpg.py photo.webp -p ~/Pictures/converted
+# Saved: /home/you/Pictures/converted/photo_wbpconverte.jpg
+```
+
+Combine both options:
+```bash
+python3 webp_jpg.py photo.webp --format png --path output
+# Saved: output/photo_wbpconverte.png
+```
+
+Show help:
+```bash
+python3 webp_jpg.py --help
+```
+
+## Notes
+
+- **Transparency:** JPG doesn't support transparency, so transparent areas become white. Use `-f png` to keep them.
+- **Quality:** JPG files are saved at quality 95.
+- **Overwriting:** if a converted file with the same name already exists, it is replaced.
+- **Errors:** the script stops with a message if the file doesn't exist, isn't a WebP image, or if `--path` points to a file instead of a folder.
