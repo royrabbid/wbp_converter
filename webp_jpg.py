@@ -12,14 +12,51 @@ Usage:
 """
 
 import argparse
+import os
+import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image
+
+def ensure_pillow() -> None:
+    """Install Pillow with pip if it's missing, then restart the script."""
+    try:
+        import PIL  # noqa: F401
+        return
+    except ImportError:
+        pass
+
+    # Guard against an endless restart loop if the install didn't take effect.
+    if os.environ.get("WEBP_JPG_PILLOW_INSTALLED"):
+        sys.exit("Error: Pillow was installed but still can't be imported. "
+                 "Install it manually: python3 -m pip install Pillow")
+
+    print("Pillow is not installed. Installing it now...", file=sys.stderr)
+    pip = [sys.executable, "-m", "pip", "install", "Pillow"]
+    in_venv = sys.prefix != sys.base_prefix
+
+    result = subprocess.run(pip)
+    if result.returncode != 0 and not in_venv:
+        # Outside a virtual environment, retry as a per-user install
+        # (no admin rights needed).
+        result = subprocess.run(pip + ["--user"])
+    if result.returncode != 0:
+        sys.exit("Error: could not install Pillow automatically. "
+                 "Install it manually: python3 -m pip install Pillow")
+
+    print("Pillow installed. Restarting...", file=sys.stderr)
+    os.environ["WEBP_JPG_PILLOW_INSTALLED"] = "1"
+    os.execv(sys.executable, [sys.executable] + sys.argv)
+#-------------------------------------------------------------
+
+ensure_pillow()
+#-------------------------------------------------------------
+from PIL import Image  # noqa: E402
+#-------------------------------------------------------------
 
 SUFFIX = "_wbpconverte"
 
-
+#-------------------------------------------------------------
 def convert(src: Path, fmt: str, out_dir: Path | None = None) -> Path:
     if out_dir is None:
         out_dir = src.parent
@@ -48,7 +85,7 @@ def convert(src: Path, fmt: str, out_dir: Path | None = None) -> Path:
 
     return dst
 
-
+#-------------------------------------------------------------
 def main() -> int:
     parser = argparse.ArgumentParser(description="Convert a WebP image to JPG or PNG.")
     parser.add_argument("file", type=Path, help="path to the .webp file")

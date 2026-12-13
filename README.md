@@ -5,10 +5,24 @@ A small command-line tool that converts WebP images to **JPG** (default) or **PN
 ## Requirements
 
 - Python 3.10 or newer
-- [Pillow](https://pypi.org/project/pillow/)
+- [Pillow](https://pypi.org/project/pillow/), which is installed automatically
+
+If Pillow is missing, the script installs it with pip the first time you run it, then continues. In a virtual environment it installs Pillow there. Otherwise it tries a normal install and falls back to a per-user install (`--user`) if that fails.
+
+First run without Pillow:
+```
+$ python3 webp_jpg.py photo.webp
+Pillow is not installed. Installing it now...
+...
+Successfully installed Pillow-12.3.0
+Pillow installed. Restarting...
+Saved: photo_wbpconverte.jpg
+```
+
+Later runs skip this step. If the automatic install doesn't work (for example, because pip isn't available), install it manually:
 
 ```bash
-pip install Pillow
+python3 -m pip install Pillow
 ```
 
 ## Usage
