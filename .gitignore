@@ -1,0 +1,11 @@
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+
+# Converted output from the script
+*_wbpconverte.jpg
+*_wbpconverte.png
+
+# Test images
+*.webp
