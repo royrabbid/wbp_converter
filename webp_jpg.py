@@ -13,6 +13,7 @@ Usage:
     python webp_jpg.py path/to/image.webp -f png
     python webp_jpg.py path/to/image.webp -p output/folder
     python webp_jpg.py path/to/folder/*
+    python webp_jpg.py path/to/folder/* --delete
 """
 
 import argparse
@@ -91,7 +92,22 @@ def convert(src: Path, fmt: str, out_dir: Path | None = None) -> Path:
     return dst
 
 #-------------------------------------------------------------
-def convert_all(files: list[Path], fmt: str, out_dir: Path | None) -> int:
+def delete_original(src: Path, dst: Path) -> None:
+    """Delete the original, but only if the new picture is complete."""
+    if dst.samefile(src):
+        return  # a WebP image that was called .jpg was replaced by the new one
+    with Image.open(src) as old, Image.open(dst) as new:
+        if getattr(old, "n_frames", 1) > 1:
+            print(f"Kept: {src} (it is animated, and only its first picture was converted)")
+            return
+        new.load()
+        if new.size != old.size:
+            raise ValueError(f"{dst} is not complete, so the original was kept")
+    src.unlink()
+    print(f"Deleted: {src}")
+
+#-------------------------------------------------------------
+def convert_all(files: list[Path], fmt: str, out_dir: Path | None, delete: bool) -> int:
     """Convert every .webp in the list and ignore the rest. A picture that is
     already there is never replaced, because it may not come from here."""
     files = [f for f in files if f.suffix.lower() == ".webp" and f.is_file()]
@@ -108,6 +124,8 @@ def convert_all(files: list[Path], fmt: str, out_dir: Path | None) -> int:
             continue
         try:
             print(f"Saved: {convert(src, fmt, out_dir)}")
+            if delete:
+                delete_original(src, dst)
             saved += 1
         except Exception as exc:
             print(f"Error: {src}: {exc}", file=sys.stderr)
@@ -139,6 +157,11 @@ def main() -> int:
         help="folder to save the converted files in (default: same folder as the input); "
              "created if it does not exist",
     )
+    parser.add_argument(
+        "-d", "--delete",
+        action="store_true",
+        help="delete each original after it was converted",
+    )
     args = parser.parse_args()
 
     # The shell already turns folder/* into a list of files. In quotes it doesn't.
@@ -147,7 +170,7 @@ def main() -> int:
         found = sorted(glob.glob(name)) if not os.path.exists(name) else []
         files += map(Path, found or [name])
     if len(files) > 1 or files[0].name != Path(args.files[0]).name:
-        return convert_all(files, args.format, args.path)
+        return convert_all(files, args.format, args.path, args.delete)
 
     file = files[0]
     if not file.is_file():
@@ -156,11 +179,13 @@ def main() -> int:
 
     try:
         dst = convert(file, args.format, args.path)
+        print(f"Saved: {dst}")
+        if args.delete:
+            delete_original(file, dst)
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"Saved: {dst}")
     return 0
 
 

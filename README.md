@@ -50,7 +50,7 @@ python3 -m pip install Pillow
 ## Usage
 
 ```bash
-python3 webp_jpg.py <file> [<file> ...] [-f {jpg,png}] [-p <folder>]
+python3 webp_jpg.py <file> [<file> ...] [-f {jpg,png}] [-p <folder>] [-d]
 ```
 
 | Argument | Description |
@@ -58,6 +58,7 @@ python3 webp_jpg.py <file> [<file> ...] [-f {jpg,png}] [-p <folder>]
 | `file` | Path to the `.webp` image to convert, or several, such as `folder/*` (required) |
 | `-f`, `--format` | Output format: `jpg` (default) or `png` |
 | `-p`, `--path` | Folder to save the converted file in. Default: the same folder as the input. The folder is created if it doesn't exist. |
+| `-d`, `--delete` | Delete each original `.webp` after it was converted |
 
 The converted file keeps the original name:
 
@@ -87,6 +88,11 @@ python3 webp_jpg.py ~/Pictures/*
 # 2 converted, 0 skipped, 0 failed
 ```
 
+Convert them and delete the originals:
+```bash
+python3 webp_jpg.py ~/Pictures/* -d
+```
+
 Save the result in another folder:
 ```bash
 python3 webp_jpg.py photo.webp -p ~/Pictures/converted
@@ -109,7 +115,7 @@ python3 webp_jpg.py --help
 - **Transparency:** JPG doesn't support transparency, so transparent areas become white. Use `-f png` to keep them.
 - **Quality:** JPG files are saved at quality 95.
 - **Overwriting:** with one file, a picture that already has the new name is replaced. With several files, that file is skipped, so none of your other pictures are lost.
-- **Originals:** the `.webp` files are kept.
+- **Originals:** the `.webp` files are kept, unless you use `-d`. Then each one is deleted for good (not moved to the trash), but only after its new picture was saved and checked. Files that were skipped or failed are kept, and so are animated images, because only their first picture is converted.
 - **Errors:** the script stops with a message if the file doesn't exist, isn't a WebP image, or if `--path` points to a file instead of a folder.
 
 ## License
