@@ -54,7 +54,7 @@ ensure_pillow()
 from PIL import Image  # noqa: E402
 #-------------------------------------------------------------
 
-SUFFIX = "_wbpconverte"
+SUFFIX = ""
 
 #-------------------------------------------------------------
 def convert(src: Path, fmt: str, out_dir: Path | None = None) -> Path:
