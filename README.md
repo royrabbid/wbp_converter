@@ -2,6 +2,28 @@
 
 A small command-line tool that converts WebP images to **JPG** (default) or **PNG**.
 
+## Download
+
+```bash
+git clone https://github.com/royrabbid/wbp_converter.git
+cd wbp_converter
+python3 webp_jpg.py photo.webp
+```
+
+It's a single Python script, so there is nothing to build. To update later, run `git pull`.
+
+### Install as a command (optional)
+
+To use it from any folder, copy it to `~/.local/bin`:
+
+```bash
+install -Dm755 webp_jpg.py ~/.local/bin/webp_jpg
+webp_jpg photo.webp
+```
+
+If the command isn't found, `~/.local/bin` isn't in your `PATH` yet: log out and back in, or add it.
+Run the `install` line again after a `git pull`. To uninstall: `rm ~/.local/bin/webp_jpg`.
+
 ## Requirements
 
 - Python 3.10 or newer
@@ -80,3 +102,12 @@ python3 webp_jpg.py --help
 - **Quality:** JPG files are saved at quality 95.
 - **Overwriting:** if a converted file with the same name already exists, it is replaced.
 - **Errors:** the script stops with a message if the file doesn't exist, isn't a WebP image, or if `--path` points to a file instead of a folder.
+
+## License
+
+Copyright (C) 2026 Rod (royrabbid)
+
+WebP Converter is free software: you can use, share and change it under the terms of
+the [GNU General Public License](LICENSE), version 3 or, at your option, any later
+version. If you share a changed version, it must stay free under the same license,
+with its source code available. It comes with no warranty.
