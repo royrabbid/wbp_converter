@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Convert a WebP image to JPG (default) or PNG.
+"""Convert WebP images to JPG (default) or PNG.
 
 The output is saved next to the input file (or in the folder given with
--p/--path) with the suffix "_wbpconverte", e.g. photo.webp -> photo_wbpconverte.jpg
+-p/--path) with the same name, e.g. photo.webp -> photo.jpg
+
+With several files, such as folder/*, every .webp among them is converted and
+everything else is ignored.
 
 Usage:
     python webp_jpg.py path/to/image.webp
     python webp_jpg.py path/to/image.webp --format png
     python webp_jpg.py path/to/image.webp -f png
     python webp_jpg.py path/to/image.webp -p output/folder
+    python webp_jpg.py path/to/folder/*
 """
 
 import argparse
+import glob
 import os
 import subprocess
 import sys
@@ -86,9 +91,41 @@ def convert(src: Path, fmt: str, out_dir: Path | None = None) -> Path:
     return dst
 
 #-------------------------------------------------------------
+def convert_all(files: list[Path], fmt: str, out_dir: Path | None) -> int:
+    """Convert every .webp in the list and ignore the rest. A picture that is
+    already there is never replaced, because it may not come from here."""
+    files = [f for f in files if f.suffix.lower() == ".webp" and f.is_file()]
+    if not files:
+        print("Error: there are no .webp files there", file=sys.stderr)
+        return 1
+
+    saved = skipped = failed = 0
+    for src in files:
+        dst = (out_dir or src.parent) / f"{src.stem}{SUFFIX}.{fmt}"
+        if dst.exists():
+            print(f"Skipped: {src} ({dst.name} already exists)")
+            skipped += 1
+            continue
+        try:
+            print(f"Saved: {convert(src, fmt, out_dir)}")
+            saved += 1
+        except Exception as exc:
+            print(f"Error: {src}: {exc}", file=sys.stderr)
+            failed += 1
+
+    print(f"{saved} converted, {skipped} skipped, {failed} failed")
+    return 1 if failed else 0
+
+#-------------------------------------------------------------
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Convert a WebP image to JPG or PNG.")
-    parser.add_argument("file", type=Path, help="path to the .webp file")
+    parser = argparse.ArgumentParser(description="Convert WebP images to JPG or PNG.")
+    parser.add_argument(
+        "files",
+        nargs="+",
+        metavar="file",
+        help="path to the .webp file, or several, such as folder/*: "
+             "then only the .webp files are converted",
+    )
     parser.add_argument(
         "-f", "--format",
         choices=["jpg", "png"],
@@ -99,17 +136,26 @@ def main() -> int:
     parser.add_argument(
         "-p", "--path",
         type=Path,
-        help="folder to save the converted file in (default: same folder as the input); "
+        help="folder to save the converted files in (default: same folder as the input); "
              "created if it does not exist",
     )
     args = parser.parse_args()
 
-    if not args.file.is_file():
-        print(f"Error: file not found: {args.file}", file=sys.stderr)
+    # The shell already turns folder/* into a list of files. In quotes it doesn't.
+    files = []
+    for name in args.files:
+        found = sorted(glob.glob(name)) if not os.path.exists(name) else []
+        files += map(Path, found or [name])
+    if len(files) > 1 or files[0].name != Path(args.files[0]).name:
+        return convert_all(files, args.format, args.path)
+
+    file = files[0]
+    if not file.is_file():
+        print(f"Error: file not found: {file}", file=sys.stderr)
         return 1
 
     try:
-        dst = convert(args.file, args.format, args.path)
+        dst = convert(file, args.format, args.path)
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

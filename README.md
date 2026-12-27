@@ -38,7 +38,7 @@ Pillow is not installed. Installing it now...
 ...
 Successfully installed Pillow-12.3.0
 Pillow installed. Restarting...
-Saved: photo_wbpconverte.jpg
+Saved: photo.jpg
 ```
 
 Later runs skip this step. If the automatic install doesn't work (for example, because pip isn't available), install it manually:
@@ -50,19 +50,19 @@ python3 -m pip install Pillow
 ## Usage
 
 ```bash
-python3 webp_jpg.py <file> [-f {jpg,png}] [-p <folder>]
+python3 webp_jpg.py <file> [<file> ...] [-f {jpg,png}] [-p <folder>]
 ```
 
 | Argument | Description |
 |---|---|
-| `file` | Path to the `.webp` image to convert (required) |
+| `file` | Path to the `.webp` image to convert, or several, such as `folder/*` (required) |
 | `-f`, `--format` | Output format: `jpg` (default) or `png` |
 | `-p`, `--path` | Folder to save the converted file in. Default: the same folder as the input. The folder is created if it doesn't exist. |
 
-The converted file keeps the original name and adds the suffix `_wbpconverte`:
+The converted file keeps the original name:
 
 ```
-photo.webp  ->  photo_wbpconverte.jpg
+photo.webp  ->  photo.jpg
 ```
 
 ## Examples
@@ -70,25 +70,33 @@ photo.webp  ->  photo_wbpconverte.jpg
 Convert to JPG, saved next to the original:
 ```bash
 python3 webp_jpg.py photo.webp
-# Saved: photo_wbpconverte.jpg
+# Saved: photo.jpg
 ```
 
 Convert to PNG:
 ```bash
 python3 webp_jpg.py photo.webp -f png
-# Saved: photo_wbpconverte.png
+# Saved: photo.png
+```
+
+Convert every WebP image in a folder. All other files, and folders inside it, are ignored:
+```bash
+python3 webp_jpg.py ~/Pictures/*
+# Saved: /home/you/Pictures/one.jpg
+# Saved: /home/you/Pictures/two.jpg
+# 2 converted, 0 skipped, 0 failed
 ```
 
 Save the result in another folder:
 ```bash
 python3 webp_jpg.py photo.webp -p ~/Pictures/converted
-# Saved: /home/you/Pictures/converted/photo_wbpconverte.jpg
+# Saved: /home/you/Pictures/converted/photo.jpg
 ```
 
 Combine both options:
 ```bash
 python3 webp_jpg.py photo.webp --format png --path output
-# Saved: output/photo_wbpconverte.png
+# Saved: output/photo.png
 ```
 
 Show help:
@@ -100,7 +108,8 @@ python3 webp_jpg.py --help
 
 - **Transparency:** JPG doesn't support transparency, so transparent areas become white. Use `-f png` to keep them.
 - **Quality:** JPG files are saved at quality 95.
-- **Overwriting:** if a converted file with the same name already exists, it is replaced.
+- **Overwriting:** with one file, a picture that already has the new name is replaced. With several files, that file is skipped, so none of your other pictures are lost.
+- **Originals:** the `.webp` files are kept.
 - **Errors:** the script stops with a message if the file doesn't exist, isn't a WebP image, or if `--path` points to a file instead of a folder.
 
 ## License
